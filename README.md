@@ -71,6 +71,9 @@ in the JSON database. Back up this file securely. The bot restricts database fil
 - Restrict bot access by keeping `OWNER_IDS` private.
 - SSH connections reject hosts whose fingerprint does not match
   `SSH_HOST_FINGERPRINT`.
+- SSH private-key paths must point directly to a regular file (symlinks are
+  rejected), be no larger than 1 MiB, and have restrictive `0600`-style
+  permissions.
 - Use a fresh VPS for eventual automated provisioning.
 
 ## Roadmap
