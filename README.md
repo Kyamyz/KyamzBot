@@ -37,6 +37,7 @@ npm install
 cp .env.example .env
 nano .env
 npm run check
+npm test
 npm start
 ```
 
@@ -61,7 +62,7 @@ Never commit `.env`, SSH private keys, or real credentials.
 
 The `OWNER_IDS` environment variable is the bootstrap owner list and cannot
 be removed with `/delowner`. Additional owners and premium members are stored
-in the JSON database. Back up this file securely.
+in the JSON database. Back up this file securely. The bot restricts database file permissions to `0600`, rejects symbolic links and invalid JSON structures, and will not silently replace a corrupted database. For isolated testing, set `KYAMZ_DATABASE_PATH` to a temporary file path.
 
 ## Security
 
@@ -80,6 +81,8 @@ in the JSON database. Back up this file securely.
 - Panel API workflow for node and allocation creation
 - Automated import and compatibility checks for Kyamzz Node.js/Python Eggs
 - End-to-end tests and service health checks
+
+Run `npm test` to execute the isolated database integrity/concurrency test suite.
 
 ## Official references
 
