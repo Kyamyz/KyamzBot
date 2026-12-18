@@ -104,7 +104,7 @@ async function beginInstall(ctx) {
   if (!(await isPremium(ctx.from.id, config.ownerIds))) {
     return ctx.reply("🔒 Fitur install hanya untuk Owner/Premium. Hubungi owner bot.");
   }
-  sessions.set(ctx.from.id, { step: "ip", data: {} });
+  sessions.set(ctx.from.id, { step: "ip", data: {}, expiresAt: Date.now() + 15 * 60 * 1000 });
   return ctx.reply("Masukkan IP publik VPS:");
 }
 
@@ -126,6 +126,10 @@ bot.on("text", async (ctx, next) => {
   const state = sessions.get(ctx.from.id);
   if (!state) return next();
   if (ctx.chat?.type !== "private") return next();
+  if (state.expiresAt <= Date.now()) {
+    sessions.delete(ctx.from.id);
+    return ctx.reply("⌛ Sesi install kedaluwarsa. Jalankan /installpanel lagi.");
+  }
   const value = ctx.message.text.trim();
   if (value.startsWith("/")) return next();
 
@@ -162,6 +166,11 @@ bot.on("text", async (ctx, next) => {
 
 bot.action(/^version:([12])$/, async (ctx) => {
   await ctx.answerCbQuery();
+  if (ctx.chat?.type !== "private") return ctx.reply("🔒 Wizard hanya tersedia di chat pribadi.");
+  if (!(await isPremium(ctx.from.id, config.ownerIds))) {
+    sessions.delete(ctx.from.id);
+    return ctx.reply("🔒 Akses Owner/Premium tidak lagi aktif.");
+  }
   const state = sessions.get(ctx.from.id);
   if (!state || state.step !== "version") return ctx.reply("Sesi tidak ditemukan. Jalankan /installpanel lagi.");
   state.data.version = ctx.match[1];
@@ -187,8 +196,16 @@ bot.action("install:restart", async (ctx) => {
 
 bot.action("install:confirm", async (ctx) => {
   await ctx.answerCbQuery();
+  if (ctx.chat?.type !== "private") return ctx.reply("🔒 Wizard hanya tersedia di chat pribadi.");
+  if (!(await isPremium(ctx.from.id, config.ownerIds))) {
+    sessions.delete(ctx.from.id);
+    return ctx.reply("🔒 Akses Owner/Premium tidak lagi aktif.");
+  }
   const state = sessions.get(ctx.from.id);
-  if (!state || state.step !== "confirm") return ctx.reply("Sesi tidak ditemukan.");
+  if (!state || state.step !== "confirm" || state.expiresAt <= Date.now()) {
+    sessions.delete(ctx.from.id);
+    return ctx.reply("Sesi tidak ditemukan atau sudah kedaluwarsa. Jalankan /installpanel lagi.");
+  }
   state.step = "running";
   await ctx.editMessageText("⏳ Memeriksa SSH, fingerprint, OS, RAM, disk, dan arsitektur VPS...");
   try {
