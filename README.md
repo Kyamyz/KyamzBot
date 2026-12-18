@@ -16,14 +16,14 @@ Telegram bot for the Kyamz Project, built with **Node.js (ES modules)**.
 - Owner and Premium access control
 - Persistent owner, premium, and user records in `database/users.json`
 - Owner commands: `/addpremium ID days`, `/delpremium ID`, `/addowner ID`, `/delowner ID`, `/listaccess`
-- SSH key authentication with strict SHA256 host fingerprint verification
-- Private-chat-only install wizard to avoid exposing VPS details in groups
-- VPS preflight: OS/version, architecture, RAM, free disk, systemd, virtualization, Docker, listening ports, and existing Panel directory
+- SSH key authentication with strict SHA256 host fingerprint verification and private-key permission checks
+- Private-chat-only install wizard and Owner administration commands to avoid exposing VPS details or access lists in groups
+- VPS preflight: OS/version, architecture, RAM, free disk, systemd, virtualization, Docker, listening ports, domain-to-IP DNS match, service states, and existing Panel directory
 - Preflight refuses unsupported OS/architecture, low RAM/disk, non-root SSH, and an existing Panel directory
 
 ## Important installer status
 
-**This is not yet a full Pterodactyl installer.** The current remote action is still a **read-only preflight**. It checks SSH identity, supported OS/version for the selected branch, architecture, RAM, free disk, systemd, virtualization, Docker, listening ports, and whether a Panel directory already exists. It does not install Panel v1/v2, MariaDB, Redis, Nginx, SSL, Docker, Wings, nodes, allocations, or import Eggs. The bot reports this limitation instead of
+**This is not yet a full Pterodactyl installer.** The current remote action is still a **read-only preflight**. It checks SSH identity and private-key permissions, supported OS/version for the selected branch, architecture, RAM, free disk, systemd, virtualization, Docker, listening ports, domain-to-IP DNS resolution, service states, and whether a Panel directory already exists. It does not install Panel v1/v2, MariaDB, Redis, Nginx, SSL, Docker, Wings, nodes, allocations, or import Eggs. The bot reports this limitation instead of
 pretending installation succeeded.
 
 Pterodactyl 2.x is now documented as a stable release line by the upstream project. This repository's automated installer is still incomplete; do not treat the bot's v2 selection as proof that v2 provisioning is implemented. Do not use this project as a production installer until version-specific provisioning routines and end-to-end tests have been completed on disposable VPS instances.
