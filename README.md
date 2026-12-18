@@ -26,7 +26,7 @@ Telegram bot for the Kyamz Project, built with **Node.js (ES modules)**.
 **This is not yet a full Pterodactyl installer.** The current remote action is still a **read-only preflight**. It checks SSH identity, supported OS/version for the selected branch, architecture, RAM, free disk, systemd, virtualization, Docker, listening ports, and whether a Panel directory already exists. It does not install Panel v1/v2, MariaDB, Redis, Nginx, SSL, Docker, Wings, nodes, allocations, or import Eggs. The bot reports this limitation instead of
 pretending installation succeeded.
 
-Panel v2 is currently marked **BETA** in the wizard and should only be tested on a disposable VPS. Do not use this project as a production installer until version-specific provisioning routines and end-to-end tests have been completed on disposable VPS instances.
+Pterodactyl 2.x is now documented as a stable release line by the upstream project. This repository's automated installer is still incomplete; do not treat the bot's v2 selection as proof that v2 provisioning is implemented. Do not use this project as a production installer until version-specific provisioning routines and end-to-end tests have been completed on disposable VPS instances.
 
 ## Installation
 
@@ -74,7 +74,7 @@ in the JSON database. Back up this file securely.
 
 ## Roadmap
 
-- Implement and test Panel v1 and v2 installation separately (v2 remains beta)
+- Implement and test Panel v1 and v2 installation separately (both release lines require separate provisioning and compatibility tests)
 - MariaDB, Redis, PHP, Composer, Nginx and TLS provisioning
 - Docker and Wings installation/configuration
 - Panel API workflow for node and allocation creation
