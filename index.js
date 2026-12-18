@@ -172,7 +172,10 @@ bot.action(/^version:([12])$/, async (ctx) => {
     return ctx.reply("🔒 Akses Owner/Premium tidak lagi aktif.");
   }
   const state = sessions.get(ctx.from.id);
-  if (!state || state.step !== "version") return ctx.reply("Sesi tidak ditemukan. Jalankan /installpanel lagi.");
+  if (!state || state.step !== "version" || state.expiresAt <= Date.now()) {
+    sessions.delete(ctx.from.id);
+    return ctx.reply("Sesi tidak ditemukan atau sudah kedaluwarsa. Jalankan /installpanel lagi.");
+  }
   state.data.version = ctx.match[1];
   state.step = "confirm";
   const d = state.data;
