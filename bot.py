@@ -205,7 +205,7 @@ def ssh_install(req: InstallRequest, progress):
         sftp.chmod(remote, 0o700)
         sftp.close()
         payload = " ".join(shlex.quote(x) for x in [
-            req.version, req.domain, req.email, req.username, req.password, req.ram
+            req.version, req.domain, req.email, req.username, req.ram
         ])
         cmd = f"bash {shlex.quote(remote)} {payload}"
         stdin, stdout, stderr = client.exec_command(cmd, get_pty=False, timeout=None)
