@@ -1,71 +1,89 @@
 # KyamzzPanel
 
-Telegram-based Pterodactyl installation controller for Kyamz Project.
+Telegram bot for the Kyamz Project, built with **Node.js (ES modules)**.
 
-> **Status: early development / safe scaffold.** The Telegram wizard and SSH-key
-> transport are implemented. The remote installer currently performs preflight
-> checks only and intentionally stops before modifying the VPS. Panel/Wings
-> provisioning, node/allocation creation, and Egg import are **not yet implemented**.
-> Do not use this build to provision production servers.
+## Stack
 
-## Implemented in this commit
+- Node.js 20+
+- Telegraf
+- SSH2
+- JSON database at `database/users.json`
 
-- `/start`, `/help`, `/installpanel`, and `/cancel`
-- Collects VPS IP, domain, RAM, admin email, username, password
-- Inline choice for Panel v1 or v2, plus summary and final confirmation
-- Telegram user allowlist through `ADMIN_IDS`
-- SSH public-key authentication with strict host-key verification
-- Best-effort deletion of the password input message
-- Ubuntu 22.04/24.04 preflight; no destructive changes yet
+## Current features
 
-## Setup
+- `/start`, `/help`, `/me`, `/installpanel`, `/cancel`
+- Wizard for VPS IP, domain, RAM, admin email, username and Panel v1/v2 choice
+- Owner and Premium access control
+- Persistent owner, premium, and user records in `database/users.json`
+- Owner commands: `/addpremium ID days`, `/delpremium ID`, `/addowner ID`, `/delowner ID`, `/listaccess`
+- SSH key authentication with explicit SHA256 host fingerprint verification
+- Ubuntu 22.04/24.04 SSH preflight
 
-Requires Python 3.10+, a Telegram bot token, an SSH key, and a known_hosts
-entry whose fingerprint has been independently verified.
+## Important installer status
+
+**This is not yet a full Pterodactyl installer.** The current remote action only
+checks SSH connectivity, OS version, disk and memory information. It does not
+install Panel v1/v2, MariaDB, Redis, Nginx, SSL, Docker, Wings, nodes,
+allocations, or import Eggs. The bot reports this limitation instead of
+pretending installation succeeded.
+
+Do not use it as a production installer until the version-specific provisioning
+routines and end-to-end tests have been completed on disposable VPS instances.
+
+## Installation
 
 ```bash
 git clone https://github.com/Kyamyz/KyamzBot.git
 cd KyamzBot
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
+npm install
 cp .env.example .env
+nano .env
+npm run check
+npm start
 ```
 
-Set `BOT_TOKEN`, comma-separated numeric `ADMIN_IDS`, and `SSH_KEY_PATH` in
-`.env`. Keep the private key outside this repository. Never commit `.env`
-or private keys. Populate the configured known_hosts file after verifying the
-server fingerprint through a trusted channel.
+Set `BOT_TOKEN` and at least one trusted Telegram numeric ID in `OWNER_IDS`.
+Configure an SSH private key and the target VPS host fingerprint. Verify that
+fingerprint through a trusted channel before adding it to `.env`.
 
-Run with `python bot.py`.
+Never commit `.env`, SSH private keys, or real credentials.
 
-## Security notes
+## Database
 
-- Do not send the VPS root password to Telegram.
-- Telegram spoiler formatting is not encryption. The panel password is
-  temporarily held in bot memory and sent in Telegram; use a private chat and
-  rotate it if exposed.
-- Use a fresh VPS for future provisioning. Installation may alter Nginx,
-  database, firewall, Docker, and system services.
-- Never expose arbitrary shell-command execution through Telegram.
+`database/users.json` has this structure:
 
-## Version status
+```json
+{
+  "owners": [],
+  "premium": [],
+  "users": {},
+  "updatedAt": null
+}
+```
 
-The v1/v2 buttons record the requested version and pass it to the preflight
-script. They do **not** mean either version can be installed by this build.
-Implement and test each version against its official documentation before
-enabling provisioning.
+The `OWNER_IDS` environment variable is the bootstrap owner list and cannot
+be removed with `/delowner`. Additional owners and premium members are stored
+in the JSON database. Back up this file securely.
+
+## Security
+
+- Do not request or store VPS root passwords in Telegram.
+- Telegram spoiler formatting is not encryption.
+- Restrict bot access by keeping `OWNER_IDS` private.
+- SSH connections reject hosts whose fingerprint does not match
+  `SSH_HOST_FINGERPRINT`.
+- Use a fresh VPS for eventual automated provisioning.
 
 ## Roadmap
 
-- Version-specific Panel v1/v2 installation routines
-- MariaDB, Redis, PHP, Composer, Nginx, and TLS setup
+- Implement and test Panel v1 and v2 installation separately
+- MariaDB, Redis, PHP, Composer, Nginx and TLS provisioning
 - Docker and Wings installation/configuration
-- Panel API workflow for node/allocation creation
-- Automated import and compatibility validation for Kyamzz Node.js/Python Eggs
-- End-to-end tests on disposable Ubuntu VMs
+- Panel API workflow for node and allocation creation
+- Automated import and compatibility checks for Kyamzz Node.js/Python Eggs
+- End-to-end tests and service health checks
 
-## Official documentation
+## Official references
 
 - https://github.com/pterodactyl/panel
 - https://docs.pterodactyl.io/
