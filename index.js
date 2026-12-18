@@ -124,6 +124,7 @@ bot.command("cancel", async (ctx) => {
 bot.on("text", async (ctx, next) => {
   const state = sessions.get(ctx.from.id);
   if (!state) return next();
+  if (ctx.chat?.type !== "private") return next();
   const value = ctx.message.text.trim();
   if (value.startsWith("/")) return next();
 
