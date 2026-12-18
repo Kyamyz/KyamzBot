@@ -79,7 +79,24 @@ bot.command("delowner", ownerOnly, async (ctx) => {
 
 bot.command("listaccess", ownerOnly, async (ctx) => {
   const data = await listAccess();
-  ctx.reply("<b>Access database</b>\nOwners DB: " + data.owners.length + "\nPremium: " + data.premium.length + "\nUsers: " + data.users, { parse_mode: "HTML" });
+  ctx.reply("<b>Access database</b>\\nOwners DB: " + data.owners.length + "\\nPremium: " + data.premium.length + "\\nUsers: " + data.users.length, { parse_mode: "HTML" });
+});
+
+bot.command("listpremium", ownerOnly, async (ctx) => {
+  const data = await listAccess();
+  if (!data.premium.length) return ctx.reply("Belum ada member premium.");
+  const lines = data.premium.map((item) => {
+    const active = !item.expiresAt || Date.parse(item.expiresAt) > Date.now();
+    return "• " + item.id + " — " + (active ? "aktif sampai " + (item.expiresAt || "permanen") : "expired");
+  });
+  return ctx.reply("<b>Daftar Premium</b>\\n" + lines.join("\\n"), { parse_mode: "HTML" });
+});
+
+bot.command("listusers", ownerOnly, async (ctx) => {
+  const data = await listAccess();
+  if (!data.users.length) return ctx.reply("Belum ada pengguna tercatat.");
+  const lines = data.users.slice(-50).map((user) => "• " + user.id + " — " + escapeHTML(user.username ? "@" + user.username : user.firstName || "User"));
+  return ctx.reply("<b>Pengguna (maks. 50 terbaru)</b>\\n" + lines.join("\\n"), { parse_mode: "HTML" });
 });
 
 async function beginInstall(ctx) {
