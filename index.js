@@ -199,15 +199,15 @@ bot.action("install:confirm", async (ctx) => {
     const r = result.report;
     await ctx.reply(
       "✅ <b>Preflight VPS berhasil.</b>\\n" +
-      "Panel: v" + result.version + (result.version === "2" ? " (BETA)" : "") +
-      "\\nOS: " + escapeHTML(r.OS_ID + " " + r.OS_VERSION) +
-      "\\nArsitektur: " + escapeHTML(r.ARCH) +
-      "\\nRAM: " + escapeHTML(r.RAM_MB) + " MB" +
-      "\\nDisk kosong (/): " + (Number(r.DISK_KB) / 1048576).toFixed(1) + " GB" +
-      "\\nVirtualisasi: " + escapeHTML(r.VIRT || "unknown") +
-      "\\nDocker: " + escapeHTML(r.DOCKER || "unknown") +
-      "\\nPort listen: " + escapeHTML(r.LISTENING_PORTS || "unknown") +
-      "\\n\\n<b>Catatan:</b> Belum ada instalasi atau perubahan sistem. Provisioning Panel, MariaDB, Redis, Nginx, SSL, Docker, Wings, node/allocation, dan Egg belum selesai.",
+      "Panel: v" + result.version + (result.version === "2" ? " (STABLE)" : "") +
+      "\nOS: " + escapeHTML(r.OS_ID + " " + r.OS_VERSION) +
+      "\nArsitektur: " + escapeHTML(r.ARCH) +
+      "\nRAM: " + escapeHTML(r.RAM_MB) + " MB" +
+      "\nDisk kosong (/): " + (Number(r.DISK_KB) / 1048576).toFixed(1) + " GB" +
+      "\nVirtualisasi: " + escapeHTML(r.VIRT || "unknown") +
+      "\nDocker: " + escapeHTML(r.DOCKER || "unknown") +
+      "\nPort listen: " + escapeHTML(r.LISTENING_PORTS || "unknown") +
+      "\n\n<b>Catatan:</b> Belum ada instalasi atau perubahan sistem. Provisioning Panel, MariaDB, Redis, Nginx, SSL, Docker, Wings, node/allocation, dan Egg belum selesai.",
       { parse_mode: "HTML" }
     );
   } catch (error) {
