@@ -20,6 +20,7 @@ const mainMenu = Markup.inlineKeyboard([
 ]);
 
 async function ownerOnly(ctx, next) {
+  if (ctx.chat?.type !== "private") return ctx.reply("🔒 Perintah Owner hanya bisa digunakan di chat pribadi bot.");
   if (!(await isOwnerUser(ctx))) return ctx.reply("⛔ Perintah ini khusus Owner.");
   return next();
 }
