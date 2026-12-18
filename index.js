@@ -198,7 +198,7 @@ bot.action("install:confirm", async (ctx) => {
     });
     const r = result.report;
     await ctx.reply(
-      "✅ <b>Preflight VPS berhasil.</b>\\n" +
+      "✅ <b>Preflight VPS berhasil.</b>\n" +
       "Panel: v" + result.version + (result.version === "2" ? " (STABLE)" : "") +
       "\nOS: " + escapeHTML(r.OS_ID + " " + r.OS_VERSION) +
       "\nArsitektur: " + escapeHTML(r.ARCH) +
