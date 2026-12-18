@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { isIP } from "node:net";
 import { Telegraf, Markup, session } from "telegraf";
 import config from "./config.js";
 import {
@@ -40,7 +41,7 @@ bot.start(async (ctx) => {
 });
 
 bot.command("help", (ctx) => ctx.reply(
-  "<b>Perintah KyamzzPanel</b>\n/start - Menu utama\n/installpanel - Mulai wizard\n/cancel - Batalkan wizard\n/me - Status akun\n\n<b>Owner:</b> /addpremium ID hari, /delpremium ID, /addowner ID, /delowner ID, /listaccess",
+  "<b>Perintah KyamzzPanel</b>\n/start - Menu utama\n/installpanel - Mulai wizard\n/cancel - Batalkan wizard\n/me - Status akun\n\n<b>Owner:</b> /addpremium ID hari, /delpremium ID, /addowner ID, /delowner ID, /listaccess, /listpremium, /listusers",
   { parse_mode: "HTML" }
 ));
 
@@ -110,9 +111,7 @@ bot.on("text", async (ctx, next) => {
   if (value.startsWith("/")) return next();
 
   if (state.step === "ip") {
-    const ipv4 = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value);
-    const ipv6 = value.includes(":") && /^[0-9a-f:]+$/i.test(value);
-    if (!ipv4 && !ipv6) return ctx.reply("IP tidak valid. Coba lagi.");
+    if (!isIP(value)) return ctx.reply("IP tidak valid. Masukkan IPv4 atau IPv6 yang benar.");
     state.data.ip = value; state.step = "domain";
     return ctx.reply("Masukkan domain panel (contoh panel.example.com):");
   }
