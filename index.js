@@ -100,6 +100,7 @@ bot.command("listusers", ownerOnly, async (ctx) => {
 });
 
 async function beginInstall(ctx) {
+  if (ctx.chat?.type !== "private") return ctx.reply("🔒 Jalankan /installpanel melalui chat pribadi bot agar data VPS tidak terlihat anggota grup.");
   if (!(await isPremium(ctx.from.id, config.ownerIds))) {
     return ctx.reply("🔒 Fitur install hanya untuk Owner/Premium. Hubungi owner bot.");
   }
@@ -150,9 +151,9 @@ bot.on("text", async (ctx, next) => {
   if (state.step === "username") {
     if (!/^[a-z0-9_]{3,32}$/i.test(value)) return ctx.reply("Username tidak valid.");
     state.data.username = value; state.step = "version";
-    return ctx.reply("Pilih versi Panel:", Markup.inlineKeyboard([
+    return ctx.reply("Pilih versi Panel:\n\n[1] Panel v1 — versi 1.x.\n[2] Panel v2 — masih BETA/tahap pengembangan; gunakan untuk testing, bukan produksi.", Markup.inlineKeyboard([
       [Markup.button.callback("Panel v1", "version:1")],
-      [Markup.button.callback("Panel v2", "version:2")]
+      [Markup.button.callback("Panel v2 (BETA)", "version:2")]
     ]));
   }
   return ctx.reply("Gunakan tombol yang tersedia.");
@@ -169,7 +170,7 @@ bot.action(/^version:([12])$/, async (ctx) => {
     "<b>Konfirmasi data VPS</b>\nIP: <code>" + escapeHTML(d.ip) + "</code>\nDomain: <code>" +
     escapeHTML(d.domain) + "</code>\nRAM: " + d.ram + " GB\nEmail: " + escapeHTML(d.email) +
     "\nUsername: " + escapeHTML(d.username) + "\nVersi: Panel v" + d.version +
-    "\n\nTekan LANJUTKAN untuk melakukan SSH preflight. <b>Build ini belum memasang Panel/Wings.</b>",
+    "\n\n" + (d.version === "2" ? "⚠️ <b>Panel v2 masih BETA.</b> " : "") + "Tekan LANJUTKAN untuk pemeriksaan VPS. Tahap ini belum memasang paket apa pun.",
     { parse_mode: "HTML", ...Markup.inlineKeyboard([
       [Markup.button.callback("✏️ Batalkan & ulangi", "install:restart")],
       [Markup.button.callback("▶️ LANJUTKAN", "install:confirm")]
@@ -188,15 +189,28 @@ bot.action("install:confirm", async (ctx) => {
   const state = sessions.get(ctx.from.id);
   if (!state || state.step !== "confirm") return ctx.reply("Sesi tidak ditemukan.");
   state.step = "running";
-  await ctx.editMessageText("⏳ Menjalankan pemeriksaan koneksi SSH dan OS VPS...");
+  await ctx.editMessageText("⏳ Memeriksa SSH, fingerprint, OS, RAM, disk, dan arsitektur VPS...");
   try {
     const result = await runPreflight({
       ...state.data,
-      onProgress: (message) => ctx.telegram.sendMessage(ctx.chat.id, "🔧 " + escapeHTML(message), { parse_mode: "HTML" })
+      onProgress: async (message) => {
+        try { await ctx.editMessageText("🔧 " + escapeHTML(message)); } catch {}
+      }
     });
-    await ctx.reply("✅ <b>Preflight selesai.</b>\nVersi yang dipilih: v" + result.version +
-      "\nBelum ada paket yang diinstal. Installer penuh Panel, database, webserver, SSL, Docker, Wings, Node/Allocation, dan Egg masih perlu diimplementasikan.",
-      { parse_mode: "HTML" });
+    const r = result.report;
+    await ctx.reply(
+      "✅ <b>Preflight VPS berhasil.</b>\\n" +
+      "Panel: v" + result.version + (result.version === "2" ? " (BETA)" : "") +
+      "\\nOS: " + escapeHTML(r.OS_ID + " " + r.OS_VERSION) +
+      "\\nArsitektur: " + escapeHTML(r.ARCH) +
+      "\\nRAM: " + escapeHTML(r.RAM_MB) + " MB" +
+      "\\nDisk kosong (/): " + (Number(r.DISK_KB) / 1048576).toFixed(1) + " GB" +
+      "\\nVirtualisasi: " + escapeHTML(r.VIRT || "unknown") +
+      "\\nDocker: " + escapeHTML(r.DOCKER || "unknown") +
+      "\\nPort listen: " + escapeHTML(r.LISTENING_PORTS || "unknown") +
+      "\\n\\n<b>Catatan:</b> Belum ada instalasi atau perubahan sistem. Provisioning Panel, MariaDB, Redis, Nginx, SSL, Docker, Wings, node/allocation, dan Egg belum selesai.",
+      { parse_mode: "HTML" }
+    );
   } catch (error) {
     await ctx.reply("❌ Preflight gagal: " + escapeHTML(error.message), { parse_mode: "HTML" });
   } finally {
