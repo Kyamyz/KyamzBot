@@ -16,19 +16,17 @@ Telegram bot for the Kyamz Project, built with **Node.js (ES modules)**.
 - Owner and Premium access control
 - Persistent owner, premium, and user records in `database/users.json`
 - Owner commands: `/addpremium ID days`, `/delpremium ID`, `/addowner ID`, `/delowner ID`, `/listaccess`
-- SSH key authentication with explicit SHA256 host fingerprint verification
-- Ubuntu 22.04/24.04 SSH preflight
+- SSH key authentication with strict SHA256 host fingerprint verification
+- Private-chat-only install wizard to avoid exposing VPS details in groups
+- VPS preflight: OS/version, architecture, RAM, free disk, systemd, virtualization, Docker, listening ports, and existing Panel directory
+- Preflight refuses unsupported OS/architecture, low RAM/disk, non-root SSH, and an existing Panel directory
 
 ## Important installer status
 
-**This is not yet a full Pterodactyl installer.** The current remote action only
-checks SSH connectivity, OS version, disk and memory information. It does not
-install Panel v1/v2, MariaDB, Redis, Nginx, SSL, Docker, Wings, nodes,
-allocations, or import Eggs. The bot reports this limitation instead of
+**This is not yet a full Pterodactyl installer.** The current remote action is still a **read-only preflight**. It checks SSH identity, supported OS/version for the selected branch, architecture, RAM, free disk, systemd, virtualization, Docker, listening ports, and whether a Panel directory already exists. It does not install Panel v1/v2, MariaDB, Redis, Nginx, SSL, Docker, Wings, nodes, allocations, or import Eggs. The bot reports this limitation instead of
 pretending installation succeeded.
 
-Do not use it as a production installer until the version-specific provisioning
-routines and end-to-end tests have been completed on disposable VPS instances.
+Panel v2 is currently marked **BETA** in the wizard and should only be tested on a disposable VPS. Do not use this project as a production installer until version-specific provisioning routines and end-to-end tests have been completed on disposable VPS instances.
 
 ## Installation
 
@@ -76,7 +74,7 @@ in the JSON database. Back up this file securely.
 
 ## Roadmap
 
-- Implement and test Panel v1 and v2 installation separately
+- Implement and test Panel v1 and v2 installation separately (v2 remains beta)
 - MariaDB, Redis, PHP, Composer, Nginx and TLS provisioning
 - Docker and Wings installation/configuration
 - Panel API workflow for node and allocation creation
@@ -85,5 +83,8 @@ in the JSON database. Back up this file securely.
 
 ## Official references
 
-- https://github.com/pterodactyl/panel
-- https://docs.pterodactyl.io/
+- [Pterodactyl Panel v1 documentation](https://docs.pterodactyl.io/v1/panel/getting-started)
+- [Pterodactyl Panel v2 documentation](https://docs.pterodactyl.io/v2/panel/getting-started)
+- [Pterodactyl requirements](https://docs.pterodactyl.io/v2/panel/requirements)
+- [Pterodactyl Wings installation](https://docs.pterodactyl.io/v2/wings/installing)
+- [Pterodactyl Panel source](https://github.com/pterodactyl/panel)
