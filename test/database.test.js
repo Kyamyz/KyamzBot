@@ -14,6 +14,9 @@ test("database access, serialized writes, permissions and corruption handling", 
 
     await db.addOwner("1001");
     await db.addPremium("2002", 2);
+    await assert.rejects(db.addPremium("2003", 0), /Durasi premium harus/);
+    await assert.rejects(db.addPremium("2003", 3651), /Durasi premium harus/);
+    await assert.rejects(db.addOwner("1.5"), /Telegram ID harus/);
     assert.equal(await db.isOwner(1001), true);
     assert.equal(await db.isPremium(2002), true);
     assert.equal(await db.removeOwner(1001, [1001]), false);
