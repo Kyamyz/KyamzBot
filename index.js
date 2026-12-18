@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { isIP } from "node:net";
-import { Telegraf, Markup, session } from "telegraf";
+import { Telegraf, Markup } from "telegraf";
 import config from "./config.js";
 import {
   touchUser, isOwner, isPremium, addPremium, removePremium,
@@ -24,7 +24,6 @@ async function ownerOnly(ctx, next) {
   return next();
 }
 
-bot.use(session());
 bot.use(async (ctx, next) => {
   if (ctx.from) await touchUser(ctx);
   return next();
