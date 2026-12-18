@@ -6,7 +6,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "check": "node --check index.js && node --check config.js && node --check lib/database.js && node --check lib/installer.js"
+    "check": "node --check index.js && node --check config.js && node --check lib/database.js && node --check lib/installer.js && node --check test/database.test.js",
+    "test": "node --test"
   },
   "engines": { "node": ">=20.0.0" },
   "dependencies": {
