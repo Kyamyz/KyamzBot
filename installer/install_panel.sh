@@ -7,15 +7,14 @@ VERSION="${1:-}"
 DOMAIN="${2:-}"
 ADMIN_EMAIL="${3:-}"
 ADMIN_USER="${4:-}"
-ADMIN_PASSWORD="${5:-}"
-RAM_GB="${6:-}"
+RAM_GB="${5:-}"
 
 fail(){ echo "ERROR: $*" >&2; exit 1; }
 step(){ echo "STEP:$*"; }
 
 [[ $EUID -eq 0 ]] || fail "Jalankan melalui akun root."
 [[ "$VERSION" == "1" || "$VERSION" == "2" ]] || fail "Versi panel harus 1 atau 2."
-[[ -n "$DOMAIN" && -n "$ADMIN_EMAIL" && -n "$ADMIN_USER" && -n "$ADMIN_PASSWORD" ]] || fail "Parameter instalasi tidak lengkap."
+[[ -n "$DOMAIN" && -n "$ADMIN_EMAIL" && -n "$ADMIN_USER" ]] || fail "Parameter instalasi tidak lengkap."
 [[ "$RAM_GB" =~ ^[0-9]+$ ]] || fail "RAM harus berupa angka GB."
 [[ -f /etc/os-release ]] || fail "OS tidak dikenali."
 . /etc/os-release
