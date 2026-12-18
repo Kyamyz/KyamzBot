@@ -150,9 +150,9 @@ bot.on("text", async (ctx, next) => {
   if (state.step === "username") {
     if (!/^[a-z0-9_]{3,32}$/i.test(value)) return ctx.reply("Username tidak valid.");
     state.data.username = value; state.step = "version";
-    return ctx.reply("Pilih versi Panel:\n\n[1] Panel v1 — versi 1.x.\n[2] Panel v2 — masih BETA/tahap pengembangan; gunakan untuk testing, bukan produksi.", Markup.inlineKeyboard([
+    return ctx.reply("Pilih versi Panel:\n\n[1] Panel v1 — versi 1.x.\n[2] Panel v2 — rilis stabil resmi Pterodactyl 2.x.", Markup.inlineKeyboard([
       [Markup.button.callback("Panel v1", "version:1")],
-      [Markup.button.callback("Panel v2 (BETA)", "version:2")]
+      [Markup.button.callback("Panel v2 (STABLE)", "version:2")]
     ]));
   }
   return ctx.reply("Gunakan tombol yang tersedia.");
@@ -169,7 +169,7 @@ bot.action(/^version:([12])$/, async (ctx) => {
     "<b>Konfirmasi data VPS</b>\nIP: <code>" + escapeHTML(d.ip) + "</code>\nDomain: <code>" +
     escapeHTML(d.domain) + "</code>\nRAM: " + d.ram + " GB\nEmail: " + escapeHTML(d.email) +
     "\nUsername: " + escapeHTML(d.username) + "\nVersi: Panel v" + d.version +
-    "\n\n" + (d.version === "2" ? "⚠️ <b>Panel v2 masih BETA.</b> " : "") + "Tekan LANJUTKAN untuk pemeriksaan VPS. Tahap ini belum memasang paket apa pun.",
+    "\n\n" + (d.version === "2" ? "ℹ️ <b>Panel v2 rilis stabil resmi.</b> " : "") + "Tekan LANJUTKAN untuk pemeriksaan VPS. Tahap ini belum memasang paket apa pun.",
     { parse_mode: "HTML", ...Markup.inlineKeyboard([
       [Markup.button.callback("✏️ Batalkan & ulangi", "install:restart")],
       [Markup.button.callback("▶️ LANJUTKAN", "install:confirm")]
