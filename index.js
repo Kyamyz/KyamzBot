@@ -1,7 +1,4 @@
 import "dotenv/config";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { Telegraf, Markup, session } from "telegraf";
 import config from "./config.js";
 import {
@@ -13,7 +10,6 @@ import { runPreflight } from "./lib/installer.js";
 if (!config.botToken) throw new Error("BOT_TOKEN belum diisi pada file .env");
 const bot = new Telegraf(config.botToken);
 const sessions = new Map();
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const escapeHTML = (value = "") => String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const isOwnerUser = (ctx) => isOwner(ctx.from?.id, config.ownerIds);
@@ -55,28 +51,28 @@ bot.command("me", async (ctx) => {
 });
 
 bot.command("addpremium", ownerOnly, async (ctx) => {
-  const [, id, daysRaw = "30"] = ctx.message.text.trim().split(/\\s+/);
+  const [, id, daysRaw = "30"] = ctx.message.text.trim().split(/\s+/);
   const days = Number(daysRaw);
-  if (!/^\\d+$/.test(id || "") || !Number.isInteger(days) || days < 1 || days > 3650) return ctx.reply("Format: /addpremium ID hari");
+  if (!/^\d+$/.test(id || "") || !Number.isInteger(days) || days < 1 || days > 3650) return ctx.reply("Format: /addpremium ID hari");
   const expiry = await addPremium(id, days);
   ctx.reply("✅ Premium diberikan ke " + id + " selama " + days + " hari.\nBerakhir: " + expiry);
 });
 
 bot.command("delpremium", ownerOnly, async (ctx) => {
-  const id = ctx.message.text.trim().split(/\\s+/)[1];
-  if (!/^\\d+$/.test(id || "")) return ctx.reply("Format: /delpremium ID");
+  const id = ctx.message.text.trim().split(/\s+/)[1];
+  if (!/^\d+$/.test(id || "")) return ctx.reply("Format: /delpremium ID");
   ctx.reply((await removePremium(id) ? "✅ Premium dihapus." : "ℹ️ ID tidak ditemukan di daftar premium."));
 });
 
 bot.command("addowner", ownerOnly, async (ctx) => {
-  const id = ctx.message.text.trim().split(/\\s+/)[1];
-  if (!/^\\d+$/.test(id || "")) return ctx.reply("Format: /addowner ID");
+  const id = ctx.message.text.trim().split(/\s+/)[1];
+  if (!/^\d+$/.test(id || "")) return ctx.reply("Format: /addowner ID");
   await addOwner(id); ctx.reply("✅ Owner ditambahkan: " + id);
 });
 
 bot.command("delowner", ownerOnly, async (ctx) => {
-  const id = ctx.message.text.trim().split(/\\s+/)[1];
-  if (!/^\\d+$/.test(id || "")) return ctx.reply("Format: /delowner ID");
+  const id = ctx.message.text.trim().split(/\s+/)[1];
+  if (!/^\d+$/.test(id || "")) return ctx.reply("Format: /delowner ID");
   ctx.reply(await removeOwner(id, config.ownerIds) ? "✅ Owner database dihapus." : "⛔ Tidak dapat menghapus owner dari OWNER_IDS atau ID tidak ditemukan.");
 });
 
@@ -114,24 +110,24 @@ bot.on("text", async (ctx, next) => {
   if (value.startsWith("/")) return next();
 
   if (state.step === "ip") {
-    const ipv4 = /^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(value);
+    const ipv4 = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value);
     const ipv6 = value.includes(":") && /^[0-9a-f:]+$/i.test(value);
     if (!ipv4 && !ipv6) return ctx.reply("IP tidak valid. Coba lagi.");
     state.data.ip = value; state.step = "domain";
     return ctx.reply("Masukkan domain panel (contoh panel.example.com):");
   }
   if (state.step === "domain") {
-    if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i.test(value)) return ctx.reply("Domain tidak valid. Coba lagi.");
+    if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(value)) return ctx.reply("Domain tidak valid. Coba lagi.");
     state.data.domain = value.toLowerCase(); state.step = "ram";
     return ctx.reply("Masukkan RAM VPS dalam GB (contoh: 8):");
   }
   if (state.step === "ram") {
-    if (!/^\\d+$/.test(value) || Number(value) < 1 || Number(value) > 2048) return ctx.reply("RAM harus angka 1-2048 GB.");
+    if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 2048) return ctx.reply("RAM harus angka 1-2048 GB.");
     state.data.ram = Number(value); state.step = "email";
     return ctx.reply("Masukkan email admin panel:");
   }
   if (state.step === "email") {
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)) return ctx.reply("Email tidak valid.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return ctx.reply("Email tidak valid.");
     state.data.email = value; state.step = "username";
     return ctx.reply("Masukkan username admin (3-32 karakter, huruf/angka/underscore):");
   }
